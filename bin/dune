@@ -1,0 +1,4 @@
+(executable
+ (public_name lox_ocaml)
+ (name main)
+ (libraries lox_ocaml))
