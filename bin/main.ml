@@ -44,13 +44,10 @@ type token_kind =
 
   | EOF 
 
-
-
-  [@@deriving show]
-(* Preprocessing for easy logs. *)
+[@@deriving show] [@@warning "-37"]
+(* Preprocessing for easy logs. Warning -37 ignores *)
 
 type token = { kind : token_kind; line_number: int; literal:string option} [@@deriving show]
-
 
 let _scan_line (line: string) (line_number: int): token list =
 let new_token kind chars =
