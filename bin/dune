@@ -1,4 +1,5 @@
 (executable
+ (preprocess (pps ppx_deriving.show ppx_deriving.ord))
  (public_name lox_ocaml)
  (name main)
  (libraries lox_ocaml))
