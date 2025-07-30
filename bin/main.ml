@@ -6,16 +6,14 @@ type token_kind = EOF
 
 type token = { kind : token_kind; line_number: int} [@@deriving show]
 
-let new_token kind line_number = ({kind;line_number})
-
-
 let _scan_line (line: string) (line_number: int): token list =
-let rec _scan_tokens (line : char list) (acc : token list): token list =
-  match line with
+let new_token kind = ({kind;line_number}) in
+let rec _scan_tokens (text : char list) (acc : token list): token list =
+  match text with
   | ' ' :: rest -> _scan_tokens rest acc 
-  | '(' :: rest -> _scan_tokens rest (new_token LEFT_PAREN line_number::acc)
-  | ')' :: rest -> _scan_tokens rest (new_token RIGHT_PAREN line_number ::acc)
-  | [] -> List.rev (new_token EOF line_number::acc)
+  | '(' :: rest -> _scan_tokens rest (new_token LEFT_PAREN::acc)
+  | ')' :: rest -> _scan_tokens rest (new_token RIGHT_PAREN::acc)
+  | [] -> List.rev (new_token EOF ::acc)
   | unknown:: _ -> failwith ("Unexpected character: " ^ (String.make 1 unknown))
     in _scan_tokens (String.to_seq line |> List.of_seq) []
 
