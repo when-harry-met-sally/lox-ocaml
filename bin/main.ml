@@ -49,7 +49,7 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     | [] -> ([], t)
     (* SPACES *)
     | ' ' :: rest -> _scan_char rest t
-    | '\\' :: 'n' :: rest -> (rest, t)
+    | '\n' :: rest -> (rest, t)
     (* SINGLE CHARACTER *)
     | '(' :: rest ->
         _scan_char rest (new_token LEFT_PAREN [ '(' ] :: t)
