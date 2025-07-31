@@ -62,11 +62,43 @@ let scan_line (text : char list) (line_number : int)
     | '\n' :: rest -> (rest, tokens)
     (* SINGLE CHARACTERs *)
     | '(' :: rest -> _scan_char rest (new_token LEFT_PAREN [ '(' ] :: tokens)
-    (* MULTI CHARACTER *)
+    | ')' :: rest -> _scan_char rest (new_token RIGHT_PAREN [ '(' ] :: tokens)
+    | '[' :: rest -> _scan_char rest (new_token LEFT_BRACE [ '(' ] :: tokens)
+    | ']' :: rest -> _scan_char rest (new_token RIGHT_BRACE [ '(' ] :: tokens)
+    | ',' :: rest -> _scan_char rest (new_token COMMA [ ',' ] :: tokens)
+    | '.' :: rest -> _scan_char rest (new_token DOT [ '.' ] :: tokens)
+    | '-' :: rest -> _scan_char rest (new_token MINUS [ '-' ] :: tokens)
+    | '+' :: rest -> _scan_char rest (new_token PLUS [ '+' ] :: tokens)
+    | ';' :: rest -> _scan_char rest (new_token SEMICOLON [ ';' ] :: tokens)
+    | '/' :: rest -> _scan_char rest (new_token SLASH [ '/' ] :: tokens)
+    | '*' :: rest -> _scan_char rest (new_token STAR [ '*' ] :: tokens)
+    (* MULTI CHARACTER SYMBOLS *)
+    | '!' :: '=' :: rest ->
+        _scan_char rest (new_token BANG_EQUAL [ '!'; '=' ] :: tokens)
     | '=' :: '=' :: rest ->
         _scan_char rest (new_token EQUAL_EQUAL [ '='; '=' ] :: tokens)
+    | '>' :: '=' :: rest ->
+        _scan_char rest (new_token GREATER_EQUAL [ '>'; '=' ] :: tokens)
+    | '<' :: '=' :: rest ->
+        _scan_char rest (new_token LESS_EQUAL [ '<'; '=' ] :: tokens)
+    (* KEYWORDS *)
+    (* | FOR *)
+    (* | IF *)
+    (* | NIL *)
+    (* | OR *)
+    (* | PRINT *)
+    (* | RETURN *)
+    (* | SUPER *)
+    (* | THIS *)
+    (* | TRUE *)
+    (* | VAR *)
+    (* | WHILE *)
+    (* | EOF *)
     (* AMBIGUOUS SINGLE CHARACTER *)
+    | '!' :: rest -> _scan_char rest (new_token BANG [ '!' ] :: tokens)
     | '=' :: rest -> _scan_char rest (new_token EQUAL [ '=' ] :: tokens)
+    | '>' :: rest -> _scan_char rest (new_token GREATER [ '>' ] :: tokens)
+    | '<' :: rest -> _scan_char rest (new_token LESS [ '<' ] :: tokens)
     (* QUOTES *)
     | '"' :: rest ->
         let literal, rest2 = peek_quote [] rest in
@@ -75,7 +107,44 @@ let scan_line (text : char list) (line_number : int)
     | other :: rest ->
         if is_alpha other then
           let literal, rest2 = peek_alpha [ other ] rest in
-          _scan_char rest2 (new_token IDENTIFIER literal :: tokens)
+          match literal with
+          | [ 'a'; 'n'; 'd' ] ->
+              _scan_char rest (new_token AND [ 'a'; 'n'; 'd' ] :: tokens)
+          | [ 'c'; 'l'; 'a'; 's'; 's' ] ->
+              _scan_char rest
+                (new_token CLASS [ 'c'; 'l'; 'a'; 's'; 's' ] :: tokens)
+          | [ 'e'; 'l'; 's'; 'e' ] ->
+              _scan_char rest (new_token ELSE [ 'e'; 'l'; 's'; 'e' ] :: tokens)
+          | [ 'f'; 'a'; 'l'; 's'; 'e' ] ->
+              _scan_char rest
+                (new_token FALSE [ 'f'; 'a'; 'l'; 's'; 'e' ] :: tokens)
+          | [ 'f'; 'o'; 'r' ] ->
+              _scan_char rest (new_token FOR [ 'f'; 'o'; 'r' ] :: tokens)
+          | [ 'f'; 'u'; 'n' ] ->
+              _scan_char rest (new_token FUN [ 'f'; 'u'; 'n' ] :: tokens)
+          | [ 'i'; 'f' ] -> _scan_char rest (new_token IF [ 'i'; 'f' ] :: tokens)
+          | [ 'n'; 'i'; 'l' ] ->
+              _scan_char rest (new_token NIL [ 'n'; 'i'; 'l' ] :: tokens)
+          | [ 'o'; 'r' ] -> _scan_char rest (new_token OR [ 'o'; 'r' ] :: tokens)
+          | [ 'p'; 'r'; 'i'; 'n'; 't' ] ->
+              _scan_char rest
+                (new_token PRINT [ 'p'; 'r'; 'i'; 'n'; 't' ] :: tokens)
+          | [ 'r'; 'e'; 't'; 'u'; 'r'; 'n' ] ->
+              _scan_char rest
+                (new_token RETURN [ 'r'; 'e'; 't'; 'u'; 'r'; 'n' ] :: tokens)
+          | [ 's'; 'u'; 'p'; 'e'; 'r' ] ->
+              _scan_char rest
+                (new_token SUPER [ 's'; 'u'; 'p'; 'e'; 'r' ] :: tokens)
+          | [ 't'; 'h'; 'i'; 's' ] ->
+              _scan_char rest (new_token THIS [ 't'; 'h'; 'i'; 's' ] :: tokens)
+          | [ 't'; 'r'; 'u'; 'e' ] ->
+              _scan_char rest (new_token TRUE [ 't'; 'r'; 'u'; 'e' ] :: tokens)
+          | [ 'v'; 'a'; 'r' ] ->
+              _scan_char rest (new_token VAR [ 'v'; 'a'; 'r' ] :: tokens)
+          | [ 'w'; 'h'; 'i'; 'l'; 'e' ] ->
+              _scan_char rest
+                (new_token WHILE [ 'w'; 'h'; 'i'; 'l'; 'e' ] :: tokens)
+          | _ -> _scan_char rest2 (new_token IDENTIFIER literal :: tokens)
         else if is_numeric other then
           let literal, rest2 = peek_numeric [ other ] rest false in
           _scan_char rest2 (new_token NUMBER literal :: tokens) (* UNKNOWN *)
