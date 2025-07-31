@@ -10,6 +10,8 @@ let log_bad_char line_num column_num char =
 let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     char list * Token.t list =
   let rec scan_char (column_number : int) (r : char list) (t : Token.t list) =
+    let next_c = column_number + 1 in
+    let log = log_bad_char line_number column_number in
     let new_token kind (chars : char list) : Token.t =
       let literal = Some chars in
       { kind; line_number; literal; column_number }
@@ -21,7 +23,9 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
       | char :: rest2 ->
           if is_alpha char || is_numeric char || char = '_' then
             peek_alpha (char :: literal) rest2
-          else failwith "Bad"
+          else
+            let () = log char in
+            (List.rev literal, rest2)
     in
     let rec peek_quote (literal : char list) (rest : char list) :
         char list * char list =
@@ -38,11 +42,14 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
           if is_numeric char || char = '_' then
             peek_numeric (char :: literal) rest2 has_period
           else if char = '.' then
-            if has_period = true then failwith "Bad"
+            if has_period = true then
+              let () = log char in
+              (List.rev literal, rest2)
             else peek_numeric (char :: literal) rest2 true
-          else failwith "Bad"
+          else
+            let () = log char in
+            (List.rev literal, rest2)
     in
-    let next_c = column_number + 1 in
     let _scan_char = scan_char next_c in
     match r with
     (* EMPTY LIST *)
@@ -71,7 +78,7 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
           let literal, rest2 = peek_numeric [ other ] rest false in
           _scan_char rest2 (new_token NUMBER literal :: t)
         else
-          let () = log_bad_char line_number column_number other in
+          let () = log other in
           _scan_char rest t
   in
 
@@ -96,7 +103,7 @@ let scan (text : string) : Token.t list =
 let print_tokens (tokens : Token.t list) =
   List.iter (fun tok -> Token.show tok |> print_endline) tokens
 
-let document = "== ( ( ( \n ( \n\n ("
+let document = "== ( ( ( \n ( \n\n ( BILLY 1345"
 let bar = "----------------------------------------------------------"
 let () = print_endline document
 let () = print_endline bar
