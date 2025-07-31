@@ -1,10 +1,10 @@
 open Token
 
-let peek (literal : char list) (rest : char list) : char list * char list =
+let rec peek (literal : char list) (rest : char list) : char list * char list =
   match rest with
-  | ' ' :: rest2 -> (List.rev literal, rest2)
   | [] -> (List.rev literal, [])
-  | char :: rest2 -> (char :: literal, rest2)
+  | ' ' :: rest2 -> (literal, rest2)
+  | char :: rest2 -> peek (char :: literal) rest2
 
 let identify (literal : char list) : Token.t option = None
 
