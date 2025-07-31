@@ -110,10 +110,12 @@ let scan_line (text : char list) (line_number : int)
               _scan_char rest2 (new_token FOR [ 'f'; 'o'; 'r' ] :: tokens)
           | [ 'f'; 'u'; 'n' ] ->
               _scan_char rest2 (new_token FUN [ 'f'; 'u'; 'n' ] :: tokens)
-          | [ 'i'; 'f' ] -> _scan_char rest (new_token IF [ 'i'; 'f' ] :: tokens)
+          | [ 'i'; 'f' ] ->
+              _scan_char rest2 (new_token IF [ 'i'; 'f' ] :: tokens)
           | [ 'n'; 'i'; 'l' ] ->
               _scan_char rest2 (new_token NIL [ 'n'; 'i'; 'l' ] :: tokens)
-          | [ 'o'; 'r' ] -> _scan_char rest (new_token OR [ 'o'; 'r' ] :: tokens)
+          | [ 'o'; 'r' ] ->
+              _scan_char rest2 (new_token OR [ 'o'; 'r' ] :: tokens)
           | [ 'p'; 'r'; 'i'; 'n'; 't' ] ->
               _scan_char rest2
                 (new_token PRINT [ 'p'; 'r'; 'i'; 'n'; 't' ] :: tokens)
