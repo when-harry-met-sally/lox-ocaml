@@ -97,4 +97,9 @@ let print_tokens (tokens : Token.t list) =
   List.iter (fun tok -> Token.show tok |> print_endline) tokens
 
 let document = "== ( ( ( /"
-let () = print_tokens (scan document)
+let bar = "----------------------------------------------------------"
+let () = print_endline document
+let () = print_endline bar
+let tokens = scan document
+let () = print_endline bar
+let () = print_tokens tokens
