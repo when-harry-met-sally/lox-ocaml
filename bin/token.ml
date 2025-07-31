@@ -47,9 +47,15 @@ module Token = struct
   [@@deriving show] [@@warning "-37"]
 
   (* Full token: kind + line number + optional literal value *)
-  type t = { kind : token_kind; line_number : int; literal : char list option }
+  type t = {
+    kind : token_kind;
+    line_number : int;
+    column_number : int;
+    literal : char list option;
+  }
   [@@deriving show]
 
   (* Convenience constructor *)
-  let make ?literal kind line_number = { kind; line_number; literal }
+  let make ?literal kind line_number column_number =
+    { kind; line_number; literal; column_number }
 end

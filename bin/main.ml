@@ -2,72 +2,79 @@ open Token
 
 let is_alpha c = match c with 'a' .. 'z' | 'A' .. 'Z' -> true | _ -> false
 let is_numeric c = match c with '0' .. '9' -> true | _ -> false
-let log_bad_char = print_endline "a"
 
-let rec peek_alpha (literal : char list) (rest : char list) :
-    char list * char list =
-  match rest with
-  | [] -> (List.rev literal, [])
-  | char :: rest2 ->
-      if is_alpha char || is_numeric char || char = '_' then
-        peek_alpha (char :: literal) rest2
-      else failwith "Bad"
-
-let rec peek_quote (literal : char list) (rest : char list) :
-    char list * char list =
-  match rest with
-  | [] -> (List.rev literal, [])
-  | '"' :: rest2 -> (List.rev literal, rest2)
-  | char :: rest2 -> peek_quote (char :: literal) rest2
-
-let rec peek_numeric (literal : char list) (rest : char list)
-    (has_period : bool) : char list * char list =
-  match rest with
-  | [] -> (List.rev literal, [])
-  | char :: rest2 ->
-      if is_numeric char || char = '_' then
-        peek_numeric (char :: literal) rest2 has_period
-      else if char = '.' then
-        if has_period = true then failwith "Bad"
-        else peek_numeric (char :: literal) rest2 true
-      else failwith "Bad"
+let log_bad_char line_num column_num char =
+  Printf.printf "Line %d, column %d: Unexpected character '%c'\n" line_num
+    column_num char
 
 let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     char list * Token.t list =
-  let new_token kind (chars : char list) : Token.t =
-    let literal = Some chars in
-    { kind; line_number; literal }
-  in
-  let rec _scan_line (r : char list) (t : Token.t list) =
+  let rec scan_char (column_number : int) (r : char list) (t : Token.t list) =
+    let new_token kind (chars : char list) : Token.t =
+      let literal = Some chars in
+      { kind; line_number; literal; column_number }
+    in
+    let rec peek_alpha (literal : char list) (rest : char list) :
+        char list * char list =
+      match rest with
+      | [] -> (List.rev literal, [])
+      | char :: rest2 ->
+          if is_alpha char || is_numeric char || char = '_' then
+            peek_alpha (char :: literal) rest2
+          else failwith "Bad"
+    in
+    let rec peek_quote (literal : char list) (rest : char list) :
+        char list * char list =
+      match rest with
+      | [] -> (List.rev literal, [])
+      | '"' :: rest2 -> (List.rev literal, rest2)
+      | char :: rest2 -> peek_quote (char :: literal) rest2
+    in
+    let rec peek_numeric (literal : char list) (rest : char list)
+        (has_period : bool) : char list * char list =
+      match rest with
+      | [] -> (List.rev literal, [])
+      | char :: rest2 ->
+          if is_numeric char || char = '_' then
+            peek_numeric (char :: literal) rest2 has_period
+          else if char = '.' then
+            if has_period = true then failwith "Bad"
+            else peek_numeric (char :: literal) rest2 true
+          else failwith "Bad"
+    in
+    let next_c = column_number + 1 in
+    let _scan_char = scan_char next_c in
     match r with
     (* EMPTY LIST *)
     | [] -> ([], t)
     (* SPACES *)
-    | ' ' :: rest -> _scan_line rest t
+    | ' ' :: rest -> _scan_char rest t
     (* SINGLE CHARACTER *)
     | '(' :: rest ->
-        _scan_line rest (new_token LEFT_PAREN [ '(' ] :: t)
+        _scan_char rest (new_token LEFT_PAREN [ '(' ] :: t)
         (* MULTI CHARACTER *)
     | '=' :: '=' :: rest ->
-        _scan_line rest (new_token EQUAL_EQUAL [ '='; '=' ] :: t)
+        _scan_char rest (new_token EQUAL_EQUAL [ '='; '=' ] :: t)
         (* AMBIGUOUS SINGLE CHARACTER *)
-    | '=' :: rest -> _scan_line rest (new_token EQUAL [ '=' ] :: t)
+    | '=' :: rest -> _scan_char rest (new_token EQUAL [ '=' ] :: t)
     | '"' :: rest ->
         let literal, rest2 = peek_quote [] rest in
-        _scan_line rest2 (new_token STRING literal :: t)
+        _scan_char rest2 (new_token STRING literal :: t)
     (* LITERALS CHARACTERS *)
     | other :: rest ->
         if is_alpha other then
           let literal, rest2 = peek_alpha [ other ] rest in
-          _scan_line rest2 (new_token IDENTIFIER literal :: t)
+          _scan_char rest2 (new_token IDENTIFIER literal :: t)
           (* TODO. LEADING WITH PERIOD         *)
         else if is_numeric other then
           let literal, rest2 = peek_numeric [ other ] rest false in
-          _scan_line rest2 (new_token NUMBER literal :: t)
-        else failwith "Unknown character"
+          _scan_char rest2 (new_token NUMBER literal :: t)
+        else
+          let () = log_bad_char line_number column_number other in
+          _scan_char rest t
   in
 
-  _scan_line text tokens
+  scan_char 1 text tokens
 
 let rec _scan (text : char list) (line_number : int) (tokens : Token.t list) :
     char list * int * Token.t list =
@@ -87,5 +94,5 @@ let scan (text : string) : Token.t list =
 let print_tokens (tokens : Token.t list) =
   List.iter (fun tok -> Token.show tok |> print_endline) tokens
 
-let document = "== ( ( ("
+let document = "== ( ( ( /"
 let () = print_tokens (scan document)
