@@ -2,6 +2,7 @@ open Token
 
 let is_alpha c = match c with 'a' .. 'z' | 'A' .. 'Z' -> true | _ -> false
 let is_numeric c = match c with '0' .. '9' -> true | _ -> false
+let log_bad_char = print_endline "a"
 
 let rec peek_alpha (literal : char list) (rest : char list) :
     char list * char list =
