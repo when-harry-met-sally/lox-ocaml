@@ -1,7 +1,12 @@
 open Token
 
-let peek (literal : char list) (rest : char list) : char list * Token.t option =
-  ([], None)
+let peek (literal : char list) (rest : char list) : char list * char list =
+  match rest with
+  | ' ' :: rest2 -> (List.rev literal, rest2)
+  | [] -> (List.rev literal, [])
+  | char :: rest2 -> (char :: literal, rest2)
+
+let identify (literal : char list) : Token.t option = None
 
 let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     char list * Token.t list =
@@ -26,8 +31,9 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     (* UNKNOWN CHARACTERS *)
     | other :: rest -> (
         let rest2, literal = peek [ other ] rest in
-        match literal with
-        | Some l -> _scan_line rest2 (l :: t)
+        let token = identify literal in
+        match token with
+        | Some tt -> _scan_line rest2 (tt :: t)
         | _ -> failwith "Unknown character")
   in
 
