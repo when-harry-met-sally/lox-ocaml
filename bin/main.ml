@@ -20,6 +20,7 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
         char list * char list =
       match rest with
       | [] -> (List.rev literal, [])
+      | ' ' :: rest2 -> (List.rev literal, rest2)
       | char :: rest2 ->
           if is_alpha char || is_numeric char || char = '_' then
             peek_alpha (char :: literal) rest2
@@ -31,6 +32,7 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
         char list * char list =
       match rest with
       | [] -> (List.rev literal, [])
+      | ' ' :: rest2 -> (List.rev literal, rest2)
       | '"' :: rest2 -> (List.rev literal, rest2)
       | char :: rest2 -> peek_quote (char :: literal) rest2
     in
