@@ -55,6 +55,7 @@ let new_token kind chars =
   { kind; line_number; literal } in
 let rec _scan_tokens (text : char list) (acc : token list): token list =
   match text with
+  | [] -> acc
 (* SPACES *)
 (* TODO: Multi char spaces *)
   | ' ' :: rest -> _scan_tokens rest acc 
@@ -119,7 +120,6 @@ let rec _scan_tokens (text : char list) (acc : token list): token list =
     _scan_tokens rest (new_token VAR hd :: acc)
 | ('w' :: 'h' :: 'i' :: 'l' :: 'e' :: rest) as hd ->
     _scan_tokens rest (new_token WHILE hd :: acc)
-  | [] -> acc
   | unknown:: _ -> failwith ("Unexpected character: " ^ (String.make 1 unknown))
     in _scan_tokens (String.to_seq line |> List.of_seq) []
 
@@ -129,6 +129,6 @@ let scan (line: string) : token list = List.rev ({kind = EOF; line_number = 1; l
 let print_tokens (tokens : token list) =
   List.iter (fun ab -> ab |> show_token |> print_endline) tokens
 
-let document = "Hello, World \n new line"
+let document = "while if var"
 
 let () = print_tokens (scan document)
