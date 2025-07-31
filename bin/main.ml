@@ -81,19 +81,6 @@ let scan_line (text : char list) (line_number : int)
         _scan_char rest (new_token GREATER_EQUAL [ '>'; '=' ] :: tokens)
     | '<' :: '=' :: rest ->
         _scan_char rest (new_token LESS_EQUAL [ '<'; '=' ] :: tokens)
-    (* KEYWORDS *)
-    (* | FOR *)
-    (* | IF *)
-    (* | NIL *)
-    (* | OR *)
-    (* | PRINT *)
-    (* | RETURN *)
-    (* | SUPER *)
-    (* | THIS *)
-    (* | TRUE *)
-    (* | VAR *)
-    (* | WHILE *)
-    (* | EOF *)
     (* AMBIGUOUS SINGLE CHARACTER *)
     | '!' :: rest -> _scan_char rest (new_token BANG [ '!' ] :: tokens)
     | '=' :: rest -> _scan_char rest (new_token EQUAL [ '=' ] :: tokens)
@@ -108,41 +95,42 @@ let scan_line (text : char list) (line_number : int)
         if is_alpha other then
           let literal, rest2 = peek_alpha [ other ] rest in
           match literal with
+          (* KEYWORDS *)
           | [ 'a'; 'n'; 'd' ] ->
-              _scan_char rest (new_token AND [ 'a'; 'n'; 'd' ] :: tokens)
+              _scan_char rest2 (new_token AND [ 'a'; 'n'; 'd' ] :: tokens)
           | [ 'c'; 'l'; 'a'; 's'; 's' ] ->
-              _scan_char rest
+              _scan_char rest2
                 (new_token CLASS [ 'c'; 'l'; 'a'; 's'; 's' ] :: tokens)
           | [ 'e'; 'l'; 's'; 'e' ] ->
-              _scan_char rest (new_token ELSE [ 'e'; 'l'; 's'; 'e' ] :: tokens)
+              _scan_char rest2 (new_token ELSE [ 'e'; 'l'; 's'; 'e' ] :: tokens)
           | [ 'f'; 'a'; 'l'; 's'; 'e' ] ->
-              _scan_char rest
+              _scan_char rest2
                 (new_token FALSE [ 'f'; 'a'; 'l'; 's'; 'e' ] :: tokens)
           | [ 'f'; 'o'; 'r' ] ->
-              _scan_char rest (new_token FOR [ 'f'; 'o'; 'r' ] :: tokens)
+              _scan_char rest2 (new_token FOR [ 'f'; 'o'; 'r' ] :: tokens)
           | [ 'f'; 'u'; 'n' ] ->
-              _scan_char rest (new_token FUN [ 'f'; 'u'; 'n' ] :: tokens)
+              _scan_char rest2 (new_token FUN [ 'f'; 'u'; 'n' ] :: tokens)
           | [ 'i'; 'f' ] -> _scan_char rest (new_token IF [ 'i'; 'f' ] :: tokens)
           | [ 'n'; 'i'; 'l' ] ->
-              _scan_char rest (new_token NIL [ 'n'; 'i'; 'l' ] :: tokens)
+              _scan_char rest2 (new_token NIL [ 'n'; 'i'; 'l' ] :: tokens)
           | [ 'o'; 'r' ] -> _scan_char rest (new_token OR [ 'o'; 'r' ] :: tokens)
           | [ 'p'; 'r'; 'i'; 'n'; 't' ] ->
-              _scan_char rest
+              _scan_char rest2
                 (new_token PRINT [ 'p'; 'r'; 'i'; 'n'; 't' ] :: tokens)
           | [ 'r'; 'e'; 't'; 'u'; 'r'; 'n' ] ->
-              _scan_char rest
+              _scan_char rest2
                 (new_token RETURN [ 'r'; 'e'; 't'; 'u'; 'r'; 'n' ] :: tokens)
           | [ 's'; 'u'; 'p'; 'e'; 'r' ] ->
-              _scan_char rest
+              _scan_char rest2
                 (new_token SUPER [ 's'; 'u'; 'p'; 'e'; 'r' ] :: tokens)
           | [ 't'; 'h'; 'i'; 's' ] ->
-              _scan_char rest (new_token THIS [ 't'; 'h'; 'i'; 's' ] :: tokens)
+              _scan_char rest2 (new_token THIS [ 't'; 'h'; 'i'; 's' ] :: tokens)
           | [ 't'; 'r'; 'u'; 'e' ] ->
-              _scan_char rest (new_token TRUE [ 't'; 'r'; 'u'; 'e' ] :: tokens)
+              _scan_char rest2 (new_token TRUE [ 't'; 'r'; 'u'; 'e' ] :: tokens)
           | [ 'v'; 'a'; 'r' ] ->
-              _scan_char rest (new_token VAR [ 'v'; 'a'; 'r' ] :: tokens)
+              _scan_char rest2 (new_token VAR [ 'v'; 'a'; 'r' ] :: tokens)
           | [ 'w'; 'h'; 'i'; 'l'; 'e' ] ->
-              _scan_char rest
+              _scan_char rest2
                 (new_token WHILE [ 'w'; 'h'; 'i'; 'l'; 'e' ] :: tokens)
           | _ -> _scan_char rest2 (new_token IDENTIFIER literal :: tokens)
         else if is_numeric other then
@@ -174,7 +162,7 @@ let scan (text : string) : Token.t list =
 let print_tokens (tokens : Token.t list) =
   List.iter (fun tok -> Token.show tok |> print_endline) tokens
 
-let document = "== ( ( ( \n ( \n\n ( BILLY 1345"
+let document = "if bob == 3 x = '3'"
 let bar = "----------------------------------------------------------"
 let () = print_endline document
 let () = print_endline bar
