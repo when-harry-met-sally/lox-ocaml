@@ -1,12 +1,35 @@
 open Token
 
-let rec peek (literal : char list) (rest : char list) : char list * char list =
+let is_alpha c = match c with 'a' .. 'z' | 'A' .. 'Z' -> true | _ -> false
+let is_numeric c = match c with '0' .. '9' -> true | _ -> false
+
+let rec peek_alpha (literal : char list) (rest : char list) :
+    char list * char list =
   match rest with
   | [] -> (List.rev literal, [])
-  | ' ' :: rest2 -> (literal, rest2)
-  | char :: rest2 -> peek (char :: literal) rest2
+  | char :: rest2 ->
+      if is_alpha char || is_numeric char || char = '_' then
+        peek_alpha (char :: literal) rest2
+      else failwith "Bad"
 
-let identify (literal : char list) : Token.t option = None
+let rec peek_quote (literal : char list) (rest : char list) :
+    char list * char list =
+  match rest with
+  | [] -> (List.rev literal, [])
+  | '"' :: rest2 -> (List.rev literal, rest2)
+  | char :: rest2 -> peek_quote (char :: literal) rest2
+
+let rec peek_numeric (literal : char list) (rest : char list)
+    (has_period : bool) : char list * char list =
+  match rest with
+  | [] -> (List.rev literal, [])
+  | char :: rest2 ->
+      if is_numeric char || char = '_' then
+        peek_numeric (char :: literal) rest2 has_period
+      else if char = '.' then
+        if has_period = true then failwith "Bad"
+        else peek_numeric (char :: literal) rest2 true
+      else failwith "Bad"
 
 let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     char list * Token.t list =
@@ -28,13 +51,19 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
         _scan_line rest (new_token EQUAL_EQUAL [ '='; '=' ] :: t)
         (* AMBIGUOUS SINGLE CHARACTER *)
     | '=' :: rest -> _scan_line rest (new_token EQUAL [ '=' ] :: t)
-    (* UNKNOWN CHARACTERS *)
-    | other :: rest -> (
-        let rest2, literal = peek [ other ] rest in
-        let token = identify literal in
-        match token with
-        | Some tt -> _scan_line rest2 (tt :: t)
-        | _ -> failwith "Unknown character")
+    | '"' :: rest ->
+        let literal, rest2 = peek_quote [] rest in
+        _scan_line rest2 (new_token STRING literal :: t)
+    (* LITERALS CHARACTERS *)
+    | other :: rest ->
+        if is_alpha other then
+          let literal, rest2 = peek_alpha [ other ] rest in
+          _scan_line rest2 (new_token IDENTIFIER literal :: t)
+          (* TODO. LEADING WITH PERIOD         *)
+        else if is_numeric other then
+          let literal, rest2 = peek_numeric [ other ] rest false in
+          _scan_line rest2 (new_token NUMBER literal :: t)
+        else failwith "Unknown character"
   in
 
   _scan_line text tokens
