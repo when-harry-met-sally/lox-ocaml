@@ -49,6 +49,7 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     | [] -> ([], t)
     (* SPACES *)
     | ' ' :: rest -> _scan_char rest t
+    | '\\' :: 'n' :: rest -> (rest, t)
     (* SINGLE CHARACTER *)
     | '(' :: rest ->
         _scan_char rest (new_token LEFT_PAREN [ '(' ] :: t)
@@ -76,13 +77,12 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
 
   scan_char 1 text tokens
 
-let rec _scan (text : char list) (line_number : int) (tokens : Token.t list) :
+let rec _scan (text : char list) (line_number : int) (t : Token.t list) :
     char list * int * Token.t list =
-  let rest, line_tokens = scan_line text line_number tokens in
-  let all_tokens = List.rev_append line_tokens tokens in
+  let rest, tokens = scan_line text line_number t in
   match rest with
-  | [] -> ([], line_number, all_tokens)
-  | _ -> _scan rest (line_number + 1) all_tokens
+  | [] -> ([], line_number, tokens)
+  | _ -> _scan rest (line_number + 1) tokens
 
 let scan (text : string) : Token.t list =
   let parsed_text = String.to_seq text |> List.of_seq in
@@ -96,7 +96,7 @@ let scan (text : string) : Token.t list =
 let print_tokens (tokens : Token.t list) =
   List.iter (fun tok -> Token.show tok |> print_endline) tokens
 
-let document = "== ( ( ( /"
+let document = "== ( ( ( \n ( "
 let bar = "----------------------------------------------------------"
 let () = print_endline document
 let () = print_endline bar
