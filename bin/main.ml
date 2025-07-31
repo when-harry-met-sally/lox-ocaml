@@ -171,3 +171,6 @@ let () = print_endline bar
 let tokens = scan document
 let () = print_endline bar
 let () = print_tokens tokens
+
+(* I know this is ugly, but it seemed like adding helpers would incur a cost. Associative lists and hashmaps both have a penalty over pattern matching *)
+(* Unlike haskell, that treats strings as list of chars, chars in ocaml seem harder to deal with *)
