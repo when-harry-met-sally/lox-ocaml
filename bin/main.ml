@@ -7,9 +7,10 @@ let log_bad_char line_num column_num char =
   Printf.printf "Line %d, column %d: Unexpected character '%c'\n" line_num
     column_num char
 
-let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
-    char list * Token.t list =
-  let rec scan_char (column_number : int) (r : char list) (t : Token.t list) =
+let scan_line (text : char list) (line_number : int)
+    (tokens_before_line : Token.t list) : char list * Token.t list =
+  let rec scan_char (column_number : int) (r : char list)
+      (tokens : Token.t list) =
     let next_c = column_number + 1 in
     let log = log_bad_char line_number column_number in
     let new_token kind (chars : char list) : Token.t =
@@ -55,35 +56,35 @@ let scan_line (text : char list) (line_number : int) (tokens : Token.t list) :
     let _scan_char = scan_char next_c in
     match r with
     (* EMPTY LIST *)
-    | [] -> ([], t) (* SPACES *)
-    | (' ' | '\r' | '\t') :: rest -> _scan_char rest t
-    | '\n' :: rest -> (rest, t)
-    (* SINGLE CHARACTER *)
-    | '(' :: rest ->
-        _scan_char rest (new_token LEFT_PAREN [ '(' ] :: t)
-        (* MULTI CHARACTER *)
+    | [] -> ([], tokens)
+    (* SPACES *)
+    | (' ' | '\r' | '\t') :: rest -> _scan_char rest tokens
+    | '\n' :: rest -> (rest, tokens)
+    (* SINGLE CHARACTERs *)
+    | '(' :: rest -> _scan_char rest (new_token LEFT_PAREN [ '(' ] :: tokens)
+    (* MULTI CHARACTER *)
     | '=' :: '=' :: rest ->
-        _scan_char rest (new_token EQUAL_EQUAL [ '='; '=' ] :: t)
-        (* AMBIGUOUS SINGLE CHARACTER *)
-    | '=' :: rest -> _scan_char rest (new_token EQUAL [ '=' ] :: t)
+        _scan_char rest (new_token EQUAL_EQUAL [ '='; '=' ] :: tokens)
+    (* AMBIGUOUS SINGLE CHARACTER *)
+    | '=' :: rest -> _scan_char rest (new_token EQUAL [ '=' ] :: tokens)
+    (* QUOTES *)
     | '"' :: rest ->
         let literal, rest2 = peek_quote [] rest in
-        _scan_char rest2 (new_token STRING literal :: t)
-    (* LITERALS CHARACTERS *)
+        _scan_char rest2 (new_token STRING literal :: tokens)
+    (* NUMBER/STRING CHARACTERS *)
     | other :: rest ->
         if is_alpha other then
           let literal, rest2 = peek_alpha [ other ] rest in
-          _scan_char rest2 (new_token IDENTIFIER literal :: t)
-          (* TODO. LEADING WITH PERIOD         *)
+          _scan_char rest2 (new_token IDENTIFIER literal :: tokens)
         else if is_numeric other then
           let literal, rest2 = peek_numeric [ other ] rest false in
-          _scan_char rest2 (new_token NUMBER literal :: t)
+          _scan_char rest2 (new_token NUMBER literal :: tokens) (* UNKNOWN *)
         else
           let () = log other in
-          _scan_char rest t
+          _scan_char rest tokens
   in
 
-  scan_char 1 text tokens
+  scan_char 1 text tokens_before_line
 
 let rec _scan (text : char list) (line_number : int) (t : Token.t list) :
     char list * int * Token.t list =
