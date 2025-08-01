@@ -1,2 +1,3 @@
 (library
- (name lox_ocaml))
+ (name lox_ocaml)
+ (preprocess (pps ppx_inline_test)))
